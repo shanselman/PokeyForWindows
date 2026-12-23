@@ -170,7 +170,7 @@ internal sealed class AppController : IDisposable
         }
 
         _tray.ApplySettings(_settings);
-        _settingsWindow.RefreshControls();
+        _settingsWindow.RefreshToggleState();
     }
 
     private void DeactivateRuntime()

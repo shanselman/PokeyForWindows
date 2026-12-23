@@ -22,11 +22,16 @@ public partial class SettingsWindow : Window
     internal event Action? SettingsChanged;
     internal event Action? UpdateRequested;
 
-    internal void RefreshControls()
+    internal void RefreshToggleState()
     {
         ToggleButton.Content = _settings.Enabled
             ? "Turn Pokey off"
             : "Turn Pokey on";
+    }
+
+    internal void RefreshControls()
+    {
+        RefreshToggleState();
         LightPointerRadio.IsChecked = _settings.PointerTheme == PointerTheme.Light;
         DarkPointerRadio.IsChecked = _settings.PointerTheme == PointerTheme.Dark;
         PointerLengthSlider.Value = _settings.PointerLength;
@@ -44,7 +49,7 @@ public partial class SettingsWindow : Window
     private void ToggleButton_Click(object sender, RoutedEventArgs e)
     {
         ToggleRequested?.Invoke();
-        RefreshControls();
+        RefreshToggleState();
     }
 
     private void SaveButton_Click(object sender, RoutedEventArgs e)

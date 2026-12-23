@@ -14,6 +14,7 @@ var tests = new (string Name, Action Run)[]
     ("Tap series stress", () => TapSeriesStress(iterations)),
     ("Settings normalize range and enum", SettingsNormalizeRangeAndEnum),
     ("Settings round-trip", SettingsRoundTrip),
+    ("Settings draft survives pointer toggles", SettingsDraftSurvivesPointerToggles),
     ("Corrupt settings are quarantined", CorruptSettingsAreQuarantined),
     ("Locked corrupt settings use defaults", LockedCorruptSettingsUseDefaults),
     ("Release versions parse", ReleaseVersionsParse),
@@ -167,6 +168,58 @@ static void ReleaseVersionsParse()
         new Version(2, 0, 1),
         AppUpdater.ParseVersion("2.0.1-preview.4"),
         "prerelease version");
+}
+
+static void SettingsDraftSurvivesPointerToggles()
+{
+    Exception? failure = null;
+    Thread thread = new(() =>
+    {
+        SettingsWindow? window = null;
+        try
+        {
+            AppSettings settings = new();
+            window = new SettingsWindow(settings);
+            window.ToggleRequested += () => settings.Enabled = !settings.Enabled;
+            var dark = (System.Windows.Controls.RadioButton)window.FindName("DarkPointerRadio");
+            var length = (System.Windows.Controls.Slider)window.FindName("PointerLengthSlider");
+            var toggle = (System.Windows.Controls.Button)window.FindName("ToggleButton");
+            dark.IsChecked = true;
+            length.Value = 512;
+
+            foreach (bool enabled in new[] { true, false })
+            {
+                toggle.RaiseEvent(new System.Windows.RoutedEventArgs(
+                    System.Windows.Controls.Button.ClickEvent));
+                AssertEqual(enabled, settings.Enabled, "pointer enabled state");
+                AssertEqual(enabled ? "Turn Pokey off" : "Turn Pokey on",
+                    toggle.Content, "toggle label");
+                AssertTrue(dark.IsChecked == true, "draft theme after toggle");
+                AssertEqual(512d, length.Value, "draft length after toggle");
+            }
+
+            AssertEqual(PointerTheme.Light, settings.PointerTheme, "theme is not saved by toggle");
+            AssertEqual(400d, settings.PointerLength, "length is not saved by toggle");
+            window.RefreshControls();
+            AssertTrue(dark.IsChecked == false, "full refresh discards draft theme");
+            AssertEqual(400d, length.Value, "full refresh discards draft length");
+        }
+        catch (Exception ex)
+        {
+            failure = ex;
+        }
+        finally
+        {
+            window?.CloseForExit();
+        }
+    });
+    thread.SetApartmentState(ApartmentState.STA);
+    thread.Start();
+    thread.Join();
+    if (failure is not null)
+    {
+        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+    }
 }
 
 static void LockedCorruptSettingsUseDefaults()
