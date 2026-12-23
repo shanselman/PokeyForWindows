@@ -36,6 +36,9 @@ installation is not required.
 4. Right-click the tray icon for animation, startup, settings, update, and exit
    controls.
 
+In Settings, toggling the pointer keeps your unsaved edits. Choose **Save** to
+apply them or **Cancel** to discard them.
+
 The overlay is click-through, so clicking, dragging, selecting, scrolling, and
 context menus continue to work in the underlying app. One overlay is maintained
 per monitor for mixed-DPI and multi-monitor layouts. While enabled, a companion
