@@ -13,19 +13,20 @@ internal static class UpdateRecoveryWatchdog
         string prefix = Path.GetFileName(executablePath) + WatchdogSuffix;
         try
         {
-            foreach (string file in Directory.EnumerateFiles(
-                         Path.GetDirectoryName(executablePath)!, prefix + "*.exe"))
+            foreach (DirectoryInfo directory in new FileInfo(executablePath).Directory!
+                         .EnumerateDirectories(prefix + "*"))
             {
-                string name = Path.GetFileNameWithoutExtension(file);
-                if (!name.StartsWith(prefix, StringComparison.Ordinal) ||
-                    !Guid.TryParseExact(name.AsSpan(prefix.Length), "N", out _))
+                if (directory.Attributes.HasFlag(FileAttributes.ReparsePoint) ||
+                    !directory.Name.StartsWith(prefix, StringComparison.Ordinal) ||
+                    !Guid.TryParseExact(directory.Name.AsSpan(prefix.Length), "N", out _))
                 {
                     continue;
                 }
 
                 try
                 {
-                    File.Delete(file);
+                    File.Delete(Path.Combine(directory.FullName, Path.GetFileName(executablePath)));
+                    directory.Delete();
                 }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
@@ -94,7 +95,10 @@ internal static class UpdateRecoveryWatchdog
     {
         // Run the watchdog from a temporary copy: the real executable is renamed while
         // the update is installed, which breaks a single-file host that is still starting.
-        string watchdogPath = $"{executablePath}{WatchdogSuffix}{Guid.NewGuid():N}.exe";
+        // Keep the basename so .NET reuses the single-file native extraction cache.
+        string directory = $"{executablePath}{WatchdogSuffix}{Guid.NewGuid():N}";
+        Directory.CreateDirectory(directory);
+        string watchdogPath = Path.Combine(directory, Path.GetFileName(executablePath));
         File.Copy(executablePath, watchdogPath, overwrite: false);
 
         ProcessStartInfo startInfo = new(watchdogPath)
