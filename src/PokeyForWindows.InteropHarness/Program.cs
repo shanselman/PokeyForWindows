@@ -139,7 +139,9 @@ static void SettingsRoundTrip()
             PointerTheme = PointerTheme.Dark,
             PointerLength = 512,
             StartWithWindows = true,
-            AutoCheckForUpdates = false
+            AutoCheckForUpdates = false,
+            ShowButton = false,
+            PinchAtEdges = false
         };
         store.Save(expected);
         AppSettings actual = store.Load();
@@ -147,6 +149,8 @@ static void SettingsRoundTrip()
         AssertEqual(expected.Enabled, actual.Enabled, "enabled setting");
         AssertEqual(expected.PointerTheme, actual.PointerTheme, "theme setting");
         AssertEqual(expected.PointerLength, actual.PointerLength, "length setting");
+        AssertEqual(expected.ShowButton, actual.ShowButton, "floating button setting");
+        AssertEqual(expected.PinchAtEdges, actual.PinchAtEdges, "pinch setting");
         AssertEqual(
             expected.AutoCheckForUpdates,
             actual.AutoCheckForUpdates,
@@ -184,6 +188,10 @@ static void SettingsDraftSurvivesPointerToggles()
             var dark = (System.Windows.Controls.RadioButton)window.FindName("DarkPointerRadio");
             var length = (System.Windows.Controls.Slider)window.FindName("PointerLengthSlider");
             var toggle = (System.Windows.Controls.Button)window.FindName("ToggleButton");
+            var showButton = (System.Windows.Controls.CheckBox)window.FindName("ShowButtonCheckBox");
+            var pinch = (System.Windows.Controls.CheckBox)window.FindName("PinchAtEdgesCheckBox");
+            showButton.IsChecked = false;
+            pinch.IsChecked = false;
             dark.IsChecked = true;
             length.Value = 512;
 
@@ -196,6 +204,8 @@ static void SettingsDraftSurvivesPointerToggles()
                     toggle.Content, "toggle label");
                 AssertTrue(dark.IsChecked == true, "draft theme after toggle");
                 AssertEqual(512d, length.Value, "draft length after toggle");
+                AssertTrue(showButton.IsChecked == false && pinch.IsChecked == false,
+                    "draft button and pinch options after toggle");
             }
 
             AssertEqual(PointerTheme.Light, settings.PointerTheme, "theme is not saved by toggle");
@@ -203,6 +213,8 @@ static void SettingsDraftSurvivesPointerToggles()
             window.RefreshControls();
             AssertTrue(dark.IsChecked == false, "full refresh discards draft theme");
             AssertEqual(400d, length.Value, "full refresh discards draft length");
+            AssertTrue(showButton.IsChecked == true && pinch.IsChecked == true,
+                "full refresh discards draft button and pinch options");
         }
         catch (Exception ex)
         {

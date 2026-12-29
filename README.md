@@ -5,11 +5,11 @@ bring Pokey-style cursor movement to Windows.
 
 Press **Ctrl+Alt+P** to start or stop it. While active, the app follows the
 pointer across monitors and escalates its hand-drawn impact bursts as clicks
-arrive faster. The tray icon provides status and controls without keeping a
-window open.
+arrive faster. Open Settings from the tray or taskbar to see the installed
+version. Closing Settings minimizes it; choose **Exit** to quit Pokey.
 
 > [!NOTE]
-> With gratitude to **Mike Kosenkov**, **, creator of the
+> With gratitude to **Mike Kosenkov**, creator of the
 > original [Pokey](https://www.pokeyapp.com/) for macOS, who kindly granted permission
 > to use the Pokey name for this Windows port. See
 > [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
@@ -35,6 +35,15 @@ installation is not required.
    clicks escalate through stronger hand motion and larger hand-drawn bursts.
 4. Right-click the tray icon for animation, startup, settings, update, and exit
    controls.
+
+Click **Pokey** at the bottom left of the primary display to toggle the pointer,
+or click the gear to open Settings. The hand pinches when Windows shows a
+resize or move cursor. You can turn off either feature in Settings.
+
+![Normal and pinched hand](design/pinch-preview.svg)
+
+Thanks to [@digital-workshop](https://github.com/digital-workshop) for the
+floating button, pinch artwork and behavior, taskbar and Settings improvements.
 
 In Settings, toggling the pointer keeps your unsaved edits. Choose **Save** to
 apply them or **Cancel** to discard them.
