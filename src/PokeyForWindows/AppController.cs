@@ -26,6 +26,10 @@ internal sealed class AppController : IDisposable
     internal AppController()
     {
         AppUpdater.CleanupPreviousUpdate();
+        if (Environment.ProcessPath is string executablePath)
+        {
+            UpdateRecoveryWatchdog.CleanupStaleCopies(executablePath);
+        }
         _settings = _settingsStore.Load();
         _overlays = new OverlayController(_settings);
         _mouseHook = new MouseHook(System.Windows.Application.Current.Dispatcher);
